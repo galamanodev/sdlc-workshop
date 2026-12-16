@@ -76,7 +76,7 @@ builds on the results list from the task before.
 - [x] /sdlc:plan: 3 tasks
 - [x] /sdlc:build: 3 of 3 tasks done, one commit each
 - [x] /sdlc:test: 12 criteria and 10 edge cases mapped, 2 gaps closed, no bugs found
-- [ ] /sdlc:review
+- [x] /sdlc:review: 1 finding (Suggestion), fixed
 - [ ] /sdlc:code-simplify
 
 ## Test evidence
@@ -92,3 +92,4 @@ builds on the results list from the task before.
 - 2026-12-16 20:10 · task 3 manual · running app: 1/1/3 → 🏆 on Salad only; 3/1/3 → 🏆 on Pizza and Salad; 3/3/3 and a new poll → no 🏆
 - 2026-12-16 20:14 · gap pass · `uv run python -m pytest -q` → 35 passed; `uv run python -m ruff check .` → clean
 - 2026-12-16 20:15 · gap pass, new tests against wrong code in a temp copy · 4 deliberate mistakes (2 in the 🏆 marking on a tie, 2 in very small and large shares) → each failed exactly the new test for it
+- 2026-12-16 20:20 · review finding 1 fixed (`streamlit>=1.50`) · `uv lock --check` → ok; `uv run python -m pytest -q` → 35 passed; `uv run python -m ruff check .` → clean
