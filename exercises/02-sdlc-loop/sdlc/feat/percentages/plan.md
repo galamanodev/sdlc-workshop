@@ -1,0 +1,82 @@
+# Plan: Percentages and a current leader
+
+Spec: [spec.md](spec.md)
+
+## Approach
+
+Three small pure functions in `poll/core.py`, each tested first in `tests/test_core.py`:
+
+| Function | Returns |
+|---|---|
+| `format_share(votes, total)` | The share as text: `"42%"`, `"12.5%"`, and `"0%"` when `total` is 0 |
+| `ranked_tally(poll)` | `(option, votes)` pairs, most votes first, equal counts in creation order |
+| `leaders(poll)` | The set of options in the lead; empty when all options are equal |
+
+- **Rounding uses integer arithmetic.** Python's own `round()` and `f"{x:.1f}"` turn 6.25 into
+  6.2, and the spec wants 6.3.
+- **One rule covers both "no 🏆" cases.** When the highest and lowest counts are equal,
+  nobody leads. That includes a poll with no votes.
+- **`tally` stays as it is.** `ranked_tally` sorts its result.
+
+`app.py` only renders: one `st.text` row per option above the chart, which shows names
+exactly as typed, and `sort=False` on the chart so it keeps the order it's given.
+`poll/store.py` doesn't change, and there are no new dependencies.
+
+## Tasks
+
+Each task leaves the app working and is one commit. They run in order, because each one
+builds on the results list from the task before.
+
+### Task 1: Show each option's share above the chart
+
+- Acceptance criteria: spec #2, #3, #4, #5; the `0%` part of #10; the list's position, share
+  and count in #11; names shown exactly as typed (edge cases).
+- Test that proves it:
+  - `test_core.py`: `format_share` for 1 of 8, 1 of 3, 42 of 100, 1 of 16, and 0 of 0.
+  - `test_app.py`: after a vote, the rows show share and count and sit above the chart; an
+    option named `*A* $5` appears unchanged.
+- Files: `poll/core.py`, `app.py`, `tests/test_core.py`, `tests/test_app.py`
+
+### Task 2: List the results from most to fewest votes
+
+- Acceptance criteria: spec #1, #12; the creation-order part of #10.
+- Test that proves it:
+  - `test_core.py`: `ranked_tally` puts Salad 3 before Pizza 1 and Sushi 1, and keeps
+    creation order for equal counts and for a poll with no votes.
+  - `test_app.py`: the rows are ranked, the chart has the same order with its own sorting
+    off, and the voting choices stay in creation order.
+- Files: `poll/core.py`, `app.py`, `tests/test_core.py`, `tests/test_app.py`
+
+### Task 3: Mark the current leader with 🏆
+
+- Acceptance criteria: spec #6, #7, #8, #9; the no-🏆 part of #10; the 🏆 part of #11.
+- Test that proves it:
+  - `test_core.py`: `leaders` for a single leader, a tie for the lead, all options equal, no
+    votes, and 1,000 against 999.
+  - `test_app.py`: after a vote, only the leading row starts with 🏆; before any vote, no row
+    does.
+- Files: `poll/core.py`, `app.py`, `tests/test_core.py`, `tests/test_app.py`
+
+### Checkpoint: after task 3
+
+- Both checks pass: `uv run python -m pytest -q` and `uv run python -m ruff check .`
+- Manual check in the running app: create a poll, look at it with no votes, vote, make a tie.
+
+## Risks
+
+- **Rounding drifts from the spec.** Someone could later swap the integer arithmetic for
+  `round()`. The 1-of-16 test fails if that happens.
+- **The chart re-sorts itself.** Streamlit sorts bars by default. The wiring test reads the
+  chart's spec, which isn't a documented Streamlit test API, so a Streamlit upgrade could
+  break the test without breaking the app.
+
+## SDLC command coverage
+
+- [x] /sdlc:spec: approved 2026-12-16 after 5 questions, two of them revised
+- [x] /sdlc:plan: 3 tasks
+- [ ] /sdlc:build
+- [ ] /sdlc:test
+- [ ] /sdlc:review
+- [ ] /sdlc:code-simplify
+
+## Test evidence
