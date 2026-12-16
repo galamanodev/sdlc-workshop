@@ -1,5 +1,6 @@
 """Streamlit view. Keep it thin: load state, call poll.core, render."""
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -41,27 +42,23 @@ for option, votes in results:
     trophy = "🏆 " if option in leading else ""
     st.text(f"{trophy}{option}: {format_share(votes, total)} ({votes})")
 # Not st.bar_chart: its charts always scroll and zoom, which can show votes below zero.
+# Not st.vega_lite_chart: it doesn't redraw when a vote changes a count but not the data's size.
 most_votes = results[0][1]
-st.vega_lite_chart(
-    pd.DataFrame(results, columns=["Option", "Votes"]),
-    {
-        "mark": "bar",
-        "encoding": {
-            "x": {"field": "Option", "type": "ordinal", "sort": None, "title": ""},
-            "y": {
-                "field": "Votes",
-                "type": "quantitative",
-                "title": "",
-                "scale": {"domain": [0, max(most_votes, 1)]},
-                "axis": {"tickMinStep": 1},
-            },
-            "tooltip": [
-                {"field": "Option", "type": "nominal"},
-                {"field": "Votes", "type": "quantitative"},
-            ],
-        },
-    },
+chart = (
+    alt.Chart(pd.DataFrame(results, columns=["Option", "Votes"]))
+    .mark_bar()
+    .encode(
+        x=alt.X("Option:O", sort=None, title=""),
+        y=alt.Y(
+            "Votes:Q",
+            title="",
+            scale=alt.Scale(domain=[0, max(most_votes, 1)]),
+            axis=alt.Axis(tickMinStep=1),
+        ),
+        tooltip=["Option:N", "Votes:Q"],
+    )
 )
+st.altair_chart(chart)
 st.caption(f"{total} votes so far")
 
 if st.button("Reset poll"):

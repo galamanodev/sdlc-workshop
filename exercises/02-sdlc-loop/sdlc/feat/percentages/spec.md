@@ -2,7 +2,8 @@
 
 Status: Approved (2026-12-16)
 
-Amended 2026-12-16 at the user's request, after the review: a fixed chart (criteria 13-14).
+Amended 2026-12-16 at the user's request, after the review: a fixed chart (criteria 13-14) that
+updates with every vote (criterion 15).
 
 ## Objective
 
@@ -58,6 +59,8 @@ View:
     order.
 13. Scrolling or dragging over the chart doesn't change its range.
 14. The vote axis runs from 0 to the highest count, or from 0 to 1 when nobody has voted.
+15. After any vote, the bars match the list right away, without refreshing the page, also when
+    the leader and the order stay the same.
 
 ## Edge cases and decisions
 

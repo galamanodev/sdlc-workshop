@@ -82,7 +82,7 @@ def test_list_and_chart_are_ranked_but_voting_choices_are_not():
         "Sushi: 20% (1)",
     ]
     chart = app.get("vega_lite_chart")[0].proto
-    bars = pa.ipc.open_stream(chart.data.data).read_pandas()
+    bars = pa.ipc.open_stream(chart.datasets[0].data.data).read_pandas()
     assert bars["Option"].tolist() == ["Salad", "Pizza", "Sushi"]
     assert json.loads(chart.spec)["encoding"]["x"]["sort"] is None  # keep the data's order
     assert app.radio[0].options == ["Pizza", "Sushi", "Salad"]
@@ -117,3 +117,16 @@ def test_chart_axis_starts_at_zero_before_any_vote():
     spec = json.loads(run_app().get("vega_lite_chart")[0].proto.spec)
 
     assert spec["encoding"]["y"]["scale"]["domain"] == [0, 1]
+
+
+def test_chart_is_redrawn_after_a_vote_that_does_not_change_the_leader():
+    poll = create_poll("Lunch?", ["Pizza", "Sushi", "Salad"])
+    store.save({**poll, "votes": {"Pizza": 1, "Sushi": 1, "Salad": 3}})
+    app = run_app()
+    before = app.get("vega_lite_chart")[0].proto.spec
+
+    app.radio[0].set_value("Pizza")
+    app.button[0].click().run()
+
+    # The browser ignores new data of the same size, so only a new spec redraws the bars.
+    assert app.get("vega_lite_chart")[0].proto.spec != before

@@ -19,9 +19,10 @@ Three small pure functions in `poll/core.py`, each tested first in `tests/test_c
 - **`tally` stays as it is.** `ranked_tally` sorts its result.
 
 `app.py` only renders: one `st.text` row per option above the chart, which shows names
-exactly as typed, and a chart that keeps the order it's given. The chart uses
-`st.vega_lite_chart`, because `st.bar_chart` always scrolls and zooms and has no way to turn
-that off.
+exactly as typed, and a chart that keeps the order it's given. The chart is an
+Altair chart in `st.altair_chart`: `st.bar_chart` always scrolls and zooms, and
+`st.vega_lite_chart` doesn't redraw when a count changes but the data's size doesn't. Altair
+comes with Streamlit.
 `poll/store.py` doesn't change, and there are no new dependencies.
 
 ## Tasks
@@ -61,9 +62,9 @@ builds on the results list from the task before.
 
 ### Follow-up after the review: a fixed chart
 
-- Acceptance criteria: spec #13, #14
+- Acceptance criteria: spec #13, #14, #15
 - Test that proves it: `test_app.py`: the chart has no scroll or zoom, and its axis starts at
-  0, with votes and without.
+  0, with votes and without; a vote that doesn't change the leader still redraws it.
 - Files: `app.py`, `tests/test_app.py`
 
 ### Checkpoint: after task 3
@@ -78,6 +79,9 @@ builds on the results list from the task before.
 - **The chart re-sorts itself.** Vega-Lite sorts bars by default. The wiring test reads the
   chart's spec, which isn't a documented Streamlit test API, so a Streamlit upgrade could
   break the test without breaking the app.
+- **A chart that's right in Python but stale in the browser.** `AppTest` doesn't run a browser.
+  The redraw test checks that each vote changes the chart's spec, which is what makes Streamlit
+  redraw it; only a vote in a real browser proves the bars moved.
 
 ## SDLC command coverage
 
@@ -105,3 +109,7 @@ builds on the results list from the task before.
 - 2026-12-16 20:22 · fixed chart RED · `uv run python -m pytest -q` → 2 failed, 35 passed (expected: the chart scrolls, no fixed axis)
 - 2026-12-16 20:22 · fixed chart GREEN · `uv run python -m pytest -q` → 37 passed; `uv run python -m ruff check .` → clean. One existing chart test now reads the data from another field; what it checks is the same
 - 2026-12-16 20:23 · fixed chart manual · separate copy of the app: scrolling and dragging left the axis at 0-3; axis 0-1 with no votes, 0-1,000 with 1,000/999/37
+- 2026-12-16 20:26 · bug reproduced in a browser · 1/1/3, one vote for Pizza → list shows 2, bar stays at 1. Cause: Streamlit's front end compares the size of chart data, not its values
+- 2026-12-16 20:27 · stale chart RED · `uv run python -m pytest -q` → 1 failed, 37 passed (expected: the spec doesn't change after the vote)
+- 2026-12-16 20:28 · stale chart GREEN · `uv run python -m pytest -q` → 38 passed; `uv run python -m ruff check .` → clean
+- 2026-12-16 20:28 · stale chart manual · same vote in a browser: the bar moves to 2 right away; a vote for Sushi too; scrolling still doesn't move the axis
