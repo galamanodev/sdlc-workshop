@@ -1,6 +1,6 @@
 import pytest
 
-from poll.core import create_poll, tally, total_votes, vote
+from poll.core import create_poll, format_share, leaders, ranked_tally, tally, total_votes, vote
 
 
 def make_poll():
@@ -71,3 +71,73 @@ def test_total_votes_counts_every_vote():
 
 def test_total_votes_is_zero_for_a_new_poll():
     assert total_votes(make_poll()) == 0
+
+
+def test_format_share_drops_the_decimal_from_a_whole_number():
+    assert format_share(42, 100) == "42%"
+
+
+def test_format_share_shows_one_decimal():
+    assert format_share(1, 8) == "12.5%"
+
+
+def test_format_share_rounds_to_one_decimal():
+    assert format_share(1, 3) == "33.3%"
+
+
+def test_format_share_rounds_an_exact_half_up():
+    assert format_share(1, 16) == "6.3%"  # exactly 6.25%
+
+
+def test_format_share_can_round_to_zero_or_a_hundred():
+    assert format_share(1, 2001) == "0%"
+    assert format_share(2000, 2001) == "100%"
+
+
+def test_format_share_is_zero_when_nobody_voted():
+    assert format_share(0, 0) == "0%"
+
+
+def test_ranked_tally_puts_the_most_votes_first():
+    poll = {**make_poll(), "votes": {"Pizza": 1, "Sushi": 2, "Salad": 3}}
+
+    assert ranked_tally(poll) == [("Salad", 3), ("Sushi", 2), ("Pizza", 1)]
+
+
+def test_ranked_tally_keeps_creation_order_for_equal_counts():
+    poll = {**make_poll(), "votes": {"Pizza": 1, "Sushi": 1, "Salad": 3}}
+
+    assert ranked_tally(poll) == [("Salad", 3), ("Pizza", 1), ("Sushi", 1)]
+
+
+def test_ranked_tally_keeps_creation_order_when_nobody_voted():
+    assert ranked_tally(make_poll()) == [("Pizza", 0), ("Sushi", 0), ("Salad", 0)]
+
+
+def test_leaders_is_the_option_with_the_most_votes():
+    poll = {**make_poll(), "votes": {"Pizza": 1, "Sushi": 1, "Salad": 3}}
+
+    assert leaders(poll) == {"Salad"}
+
+
+def test_leaders_includes_every_option_tied_for_the_lead():
+    poll = {**make_poll(), "votes": {"Pizza": 2, "Sushi": 2, "Salad": 1}}
+
+    assert leaders(poll) == {"Pizza", "Sushi"}
+
+
+def test_leaders_is_empty_when_all_options_are_equal():
+    poll = {**make_poll(), "votes": {"Pizza": 1, "Sushi": 1, "Salad": 1}}
+
+    assert leaders(poll) == set()
+
+
+def test_leaders_is_empty_when_nobody_voted():
+    assert leaders(make_poll()) == set()
+
+
+def test_leaders_goes_by_votes_when_the_shown_shares_are_equal():
+    poll = {**create_poll("Lunch?", ["Pizza", "Sushi"]), "votes": {"Pizza": 1000, "Sushi": 999}}
+
+    assert format_share(1000, 1999) == format_share(999, 1999) == "50%"
+    assert leaders(poll) == {"Pizza"}

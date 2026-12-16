@@ -41,5 +41,30 @@ def tally(poll: Poll) -> list[tuple[str, int]]:
     return [(option, poll["votes"][option]) for option in poll["options"]]
 
 
+def ranked_tally(poll: Poll) -> list[tuple[str, int]]:
+    """Vote counts per option, most votes first. Equal counts keep creation order."""
+    return sorted(tally(poll), key=lambda result: result[1], reverse=True)
+
+
+def leaders(poll: Poll) -> set[str]:
+    """Options with the most votes. Empty when all options are equal, as before any vote."""
+    most = max(poll["votes"].values())
+    if most == min(poll["votes"].values()):
+        return set()
+    return {option for option, votes in poll["votes"].items() if votes == most}
+
+
 def total_votes(poll: Poll) -> int:
     return sum(poll["votes"].values())
+
+
+def format_share(votes: int, total: int) -> str:
+    """Share of the total as text: "42%", "12.5%", or "0%" when there are no votes.
+
+    Integer arithmetic, because round() and f"{x:.1f}" don't round every half up.
+    """
+    if total == 0:
+        return "0%"
+    tenths = (2000 * votes + total) // (2 * total)
+    whole, decimal = divmod(tenths, 10)
+    return f"{whole}.{decimal}%" if decimal else f"{whole}%"
