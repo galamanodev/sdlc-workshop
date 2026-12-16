@@ -26,6 +26,10 @@ Always go through `uv run`: it uses this folder's environment, on Windows and ma
 Don't create or activate a virtualenv by hand. Call tools as `python -m <tool>`, never as
 `uv run pytest`: some company laptops block the tools' own `.exe` files but not Python.
 
+After any change to `app.py`, also check it in a real browser: create a poll, vote for an option
+that isn't leading, then for the leader, and confirm the list and the chart both update without
+a refresh. `AppTest` doesn't run a browser, so the tests can pass while the page is stale.
+
 ## SDLC
 
 Artifacts live in `sdlc/<branch>/` in this folder (spec, plan, todo, review), written by the
