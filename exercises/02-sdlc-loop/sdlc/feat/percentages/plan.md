@@ -90,7 +90,7 @@ builds on the results list from the task before.
 - [x] /sdlc:build: 3 of 3 tasks done, one commit each
 - [x] /sdlc:test: 12 criteria and 10 edge cases mapped, 2 gaps closed, no bugs found
 - [x] /sdlc:review: 1 finding (Suggestion), fixed
-- [ ] /sdlc:code-simplify
+- [x] /sdlc:code-simplify: nothing to simplify
 
 ## Test evidence
 
@@ -113,3 +113,4 @@ builds on the results list from the task before.
 - 2026-12-16 20:27 · stale chart RED · `uv run python -m pytest -q` → 1 failed, 37 passed (expected: the spec doesn't change after the vote)
 - 2026-12-16 20:28 · stale chart GREEN · `uv run python -m pytest -q` → 38 passed; `uv run python -m ruff check .` → clean
 - 2026-12-16 20:28 · stale chart manual · same vote in a browser: the bar moves to 2 right away; a vote for Sushi too; scrolling still doesn't move the axis
+- 2026-12-16 20:32 · simplify pass over `app.py`, `poll/core.py` and the tests, no code changed · `uv run python -m pytest -q` → 38 passed; `uv run python -m ruff check .` → clean
