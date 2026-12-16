@@ -56,7 +56,7 @@ def test_results_show_each_share_and_count_above_the_chart():
     app.radio[0].set_value("Pizza")
     app.button[0].click().run()
 
-    assert [row.value for row in app.text] == ["Pizza: 100% (1)", "Sushi: 0% (0)"]
+    assert [row.value for row in app.text] == ["🏆 Pizza: 100% (1)", "Sushi: 0% (0)"]
     kinds = [element.type for element in app.main]
     last_row = len(kinds) - 1 - kinds[::-1].index("text")
     assert last_row < kinds.index("vega_lite_chart")
@@ -76,7 +76,11 @@ def test_list_and_chart_are_ranked_but_voting_choices_are_not():
 
     app = run_app()
 
-    assert [row.value for row in app.text] == ["Salad: 60% (3)", "Pizza: 20% (1)", "Sushi: 20% (1)"]
+    assert [row.value for row in app.text] == [
+        "🏆 Salad: 60% (3)",
+        "Pizza: 20% (1)",
+        "Sushi: 20% (1)",
+    ]
     chart = app.get("vega_lite_chart")[0].proto
     bars = pa.ipc.open_stream(chart.datasets[0].data.data).read_pandas()
     assert bars.iloc[:, 0].tolist() == ["Salad", "Pizza", "Sushi"]

@@ -46,6 +46,14 @@ def ranked_tally(poll: Poll) -> list[tuple[str, int]]:
     return sorted(tally(poll), key=lambda result: result[1], reverse=True)
 
 
+def leaders(poll: Poll) -> set[str]:
+    """Options with the most votes. Empty when all options are equal, as before any vote."""
+    most = max(poll["votes"].values())
+    if most == min(poll["votes"].values()):
+        return set()
+    return {option for option, votes in poll["votes"].items() if votes == most}
+
+
 def total_votes(poll: Poll) -> int:
     return sum(poll["votes"].values())
 

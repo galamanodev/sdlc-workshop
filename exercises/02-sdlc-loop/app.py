@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from poll import store
-from poll.core import create_poll, format_share, ranked_tally, total_votes, vote
+from poll.core import create_poll, format_share, leaders, ranked_tally, total_votes, vote
 
 st.set_page_config(page_title="Live Poll", page_icon="🗳️")
 st.title("🗳️ Live Poll")
@@ -36,8 +36,10 @@ with st.form("vote"):
 
 results = ranked_tally(poll)
 total = total_votes(poll)
+leading = leaders(poll)
 for option, votes in results:
-    st.text(f"{option}: {format_share(votes, total)} ({votes})")
+    trophy = "🏆 " if option in leading else ""
+    st.text(f"{trophy}{option}: {format_share(votes, total)} ({votes})")
 chart_data = pd.DataFrame(results, columns=["Option", "Votes"]).set_index("Option")
 st.bar_chart(chart_data, sort=False)
 st.caption(f"{total} votes so far")
