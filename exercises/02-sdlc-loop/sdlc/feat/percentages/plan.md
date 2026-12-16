@@ -114,3 +114,4 @@ builds on the results list from the task before.
 - 2026-12-16 20:28 · stale chart GREEN · `uv run python -m pytest -q` → 38 passed; `uv run python -m ruff check .` → clean
 - 2026-12-16 20:28 · stale chart manual · same vote in a browser: the bar moves to 2 right away; a vote for Sushi too; scrolling still doesn't move the axis
 - 2026-12-16 20:32 · simplify pass over `app.py`, `poll/core.py` and the tests, no code changed · `uv run python -m pytest -q` → 38 passed; `uv run python -m ruff check .` → clean
+- 2026-12-16 20:35 · final run before the PR · `uv run python -m pytest -q` → 38 passed; `uv run python -m ruff check .` → clean; `uv lock --check` → ok
