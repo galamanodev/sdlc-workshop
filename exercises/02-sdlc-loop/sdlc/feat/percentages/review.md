@@ -24,3 +24,9 @@ Finding 1 was checked against Streamlit's source: `bar_chart` has no `sort` para
 - **Performance:** one sort and a few passes over the options per rerun.
 - **Tests:** 11 deliberate mistakes in a temp copy, all caught by the suite.
 - **Test evidence:** the red and green runs in `plan.md` were replayed and match.
+
+## After the review
+
+The chart moved from `st.bar_chart` to `st.vega_lite_chart` so it can't scroll. The call that
+needed Streamlit 1.50 is gone, so finding 1 no longer applies; the higher minimum stayed.
+This change came after the reviewed commit and wasn't part of the review.

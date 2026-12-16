@@ -40,8 +40,28 @@ leading = leaders(poll)
 for option, votes in results:
     trophy = "🏆 " if option in leading else ""
     st.text(f"{trophy}{option}: {format_share(votes, total)} ({votes})")
-chart_data = pd.DataFrame(results, columns=["Option", "Votes"]).set_index("Option")
-st.bar_chart(chart_data, sort=False)
+# Not st.bar_chart: its charts always scroll and zoom, which can show votes below zero.
+most_votes = results[0][1]
+st.vega_lite_chart(
+    pd.DataFrame(results, columns=["Option", "Votes"]),
+    {
+        "mark": "bar",
+        "encoding": {
+            "x": {"field": "Option", "type": "ordinal", "sort": None, "title": ""},
+            "y": {
+                "field": "Votes",
+                "type": "quantitative",
+                "title": "",
+                "scale": {"domain": [0, max(most_votes, 1)]},
+                "axis": {"tickMinStep": 1},
+            },
+            "tooltip": [
+                {"field": "Option", "type": "nominal"},
+                {"field": "Votes", "type": "quantitative"},
+            ],
+        },
+    },
+)
 st.caption(f"{total} votes so far")
 
 if st.button("Reset poll"):

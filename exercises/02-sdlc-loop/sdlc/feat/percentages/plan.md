@@ -19,7 +19,9 @@ Three small pure functions in `poll/core.py`, each tested first in `tests/test_c
 - **`tally` stays as it is.** `ranked_tally` sorts its result.
 
 `app.py` only renders: one `st.text` row per option above the chart, which shows names
-exactly as typed, and `sort=False` on the chart so it keeps the order it's given.
+exactly as typed, and a chart that keeps the order it's given. The chart uses
+`st.vega_lite_chart`, because `st.bar_chart` always scrolls and zooms and has no way to turn
+that off.
 `poll/store.py` doesn't change, and there are no new dependencies.
 
 ## Tasks
@@ -57,6 +59,13 @@ builds on the results list from the task before.
     does.
 - Files: `poll/core.py`, `app.py`, `tests/test_core.py`, `tests/test_app.py`
 
+### Follow-up after the review: a fixed chart
+
+- Acceptance criteria: spec #13, #14
+- Test that proves it: `test_app.py`: the chart has no scroll or zoom, and its axis starts at
+  0, with votes and without.
+- Files: `app.py`, `tests/test_app.py`
+
 ### Checkpoint: after task 3
 
 - Both checks pass: `uv run python -m pytest -q` and `uv run python -m ruff check .`
@@ -66,7 +75,7 @@ builds on the results list from the task before.
 
 - **Rounding drifts from the spec.** Someone could later swap the integer arithmetic for
   `round()`. The 1-of-16 test fails if that happens.
-- **The chart re-sorts itself.** Streamlit sorts bars by default. The wiring test reads the
+- **The chart re-sorts itself.** Vega-Lite sorts bars by default. The wiring test reads the
   chart's spec, which isn't a documented Streamlit test API, so a Streamlit upgrade could
   break the test without breaking the app.
 
@@ -93,3 +102,6 @@ builds on the results list from the task before.
 - 2026-12-16 20:14 · gap pass · `uv run python -m pytest -q` → 35 passed; `uv run python -m ruff check .` → clean
 - 2026-12-16 20:15 · gap pass, new tests against wrong code in a temp copy · 4 deliberate mistakes (2 in the 🏆 marking on a tie, 2 in very small and large shares) → each failed exactly the new test for it
 - 2026-12-16 20:20 · review finding 1 fixed (`streamlit>=1.50`) · `uv lock --check` → ok; `uv run python -m pytest -q` → 35 passed; `uv run python -m ruff check .` → clean
+- 2026-12-16 20:22 · fixed chart RED · `uv run python -m pytest -q` → 2 failed, 35 passed (expected: the chart scrolls, no fixed axis)
+- 2026-12-16 20:22 · fixed chart GREEN · `uv run python -m pytest -q` → 37 passed; `uv run python -m ruff check .` → clean. One existing chart test now reads the data from another field; what it checks is the same
+- 2026-12-16 20:23 · fixed chart manual · separate copy of the app: scrolling and dragging left the axis at 0-3; axis 0-1 with no votes, 0-1,000 with 1,000/999/37

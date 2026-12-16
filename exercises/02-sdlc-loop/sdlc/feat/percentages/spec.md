@@ -2,6 +2,8 @@
 
 Status: Approved (2026-12-16)
 
+Amended 2026-12-16 at the user's request, after the review: a fixed chart (criteria 13-14).
+
 ## Objective
 
 Anyone looking at the poll can see at a glance who is leading and by how much, without
@@ -17,12 +19,13 @@ In scope:
 - A results list above the existing chart, one row per option: share, vote count, and 🏆 for
   the leader. Example: `🏆 Salad: 60% (3)`.
 - Results ordered from most to fewest votes, in both the list and the chart.
+- A fixed chart: it doesn't scroll or zoom, and its axis starts at 0.
 
 Out of scope:
 - Closing a poll or declaring a final winner.
 - Automatic refresh, CSV export.
 - Changes to how votes are cast or how the poll is stored (`poll.json` keeps its format).
-- Any chart change other than the order of the bars.
+- Any other chart change, such as its colors or type.
 
 ## Success criteria
 
@@ -53,6 +56,8 @@ View:
     share, count and 🏆.
 12. The chart's bars are in the same order as the list. The voting choices stay in creation
     order.
+13. Scrolling or dragging over the chart doesn't change its range.
+14. The vote axis runs from 0 to the highest count, or from 0 to 1 when nobody has voted.
 
 ## Edge cases and decisions
 
@@ -66,6 +71,7 @@ View:
 | Near tie | The leader is decided by vote count, never by the rounded share | A lead hidden by rounding is still a lead |
 | Order of results | Most votes first; equal counts keep creation order | The ranking is visible at a glance, and ties don't shuffle |
 | Order of voting choices | Unchanged, creation order | Choices shouldn't move while someone is picking |
+| Scrolling over the chart | Nothing moves; the page scrolls as usual | A moving axis is confusing, and votes can't go below 0 |
 | Very small or very large share | May show `0%` with a vote, or `100%` without all the votes | The count next to it makes it clear |
 | Option names with special characters (`*`, `$`) | Shown in the results list exactly as typed | Streamlit's Markdown would otherwise change how they look |
 
