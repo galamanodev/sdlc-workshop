@@ -1,6 +1,6 @@
 import pytest
 
-from poll.core import create_poll, tally, total_votes, vote
+from poll.core import create_poll, format_share, tally, total_votes, vote
 
 
 def make_poll():
@@ -71,3 +71,23 @@ def test_total_votes_counts_every_vote():
 
 def test_total_votes_is_zero_for_a_new_poll():
     assert total_votes(make_poll()) == 0
+
+
+def test_format_share_drops_the_decimal_from_a_whole_number():
+    assert format_share(42, 100) == "42%"
+
+
+def test_format_share_shows_one_decimal():
+    assert format_share(1, 8) == "12.5%"
+
+
+def test_format_share_rounds_to_one_decimal():
+    assert format_share(1, 3) == "33.3%"
+
+
+def test_format_share_rounds_an_exact_half_up():
+    assert format_share(1, 16) == "6.3%"  # exactly 6.25%
+
+
+def test_format_share_is_zero_when_nobody_voted():
+    assert format_share(0, 0) == "0%"

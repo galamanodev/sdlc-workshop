@@ -43,3 +43,15 @@ def tally(poll: Poll) -> list[tuple[str, int]]:
 
 def total_votes(poll: Poll) -> int:
     return sum(poll["votes"].values())
+
+
+def format_share(votes: int, total: int) -> str:
+    """Share of the total as text: "42%", "12.5%", or "0%" when there are no votes.
+
+    Integer arithmetic, because round() and f"{x:.1f}" don't round every half up.
+    """
+    if total == 0:
+        return "0%"
+    tenths = (2000 * votes + total) // (2 * total)
+    whole, decimal = divmod(tenths, 10)
+    return f"{whole}.{decimal}%" if decimal else f"{whole}%"
