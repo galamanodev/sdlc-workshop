@@ -1,8 +1,10 @@
 """A smoke test of the Streamlit view. Logic is tested in test_core.py; this only checks
 that the UI is wired to it."""
 
+import json
 from pathlib import Path
 
+import pyarrow as pa
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -66,3 +68,17 @@ def test_results_show_option_names_exactly_as_typed():
     app = run_app()
 
     assert app.text[0].value == "*A* $5: 0% (0)"
+
+
+def test_list_and_chart_are_ranked_but_voting_choices_are_not():
+    poll = create_poll("Lunch?", ["Pizza", "Sushi", "Salad"])
+    store.save({**poll, "votes": {"Pizza": 1, "Sushi": 1, "Salad": 3}})
+
+    app = run_app()
+
+    assert [row.value for row in app.text] == ["Salad: 60% (3)", "Pizza: 20% (1)", "Sushi: 20% (1)"]
+    chart = app.get("vega_lite_chart")[0].proto
+    bars = pa.ipc.open_stream(chart.datasets[0].data.data).read_pandas()
+    assert bars.iloc[:, 0].tolist() == ["Salad", "Pizza", "Sushi"]
+    assert json.loads(chart.spec)["encoding"]["x"]["sort"] is None  # keep the data's order
+    assert app.radio[0].options == ["Pizza", "Sushi", "Salad"]

@@ -1,6 +1,6 @@
 import pytest
 
-from poll.core import create_poll, format_share, tally, total_votes, vote
+from poll.core import create_poll, format_share, ranked_tally, tally, total_votes, vote
 
 
 def make_poll():
@@ -91,3 +91,19 @@ def test_format_share_rounds_an_exact_half_up():
 
 def test_format_share_is_zero_when_nobody_voted():
     assert format_share(0, 0) == "0%"
+
+
+def test_ranked_tally_puts_the_most_votes_first():
+    poll = {**make_poll(), "votes": {"Pizza": 1, "Sushi": 2, "Salad": 3}}
+
+    assert ranked_tally(poll) == [("Salad", 3), ("Sushi", 2), ("Pizza", 1)]
+
+
+def test_ranked_tally_keeps_creation_order_for_equal_counts():
+    poll = {**make_poll(), "votes": {"Pizza": 1, "Sushi": 1, "Salad": 3}}
+
+    assert ranked_tally(poll) == [("Salad", 3), ("Pizza", 1), ("Sushi", 1)]
+
+
+def test_ranked_tally_keeps_creation_order_when_nobody_voted():
+    assert ranked_tally(make_poll()) == [("Pizza", 0), ("Sushi", 0), ("Salad", 0)]

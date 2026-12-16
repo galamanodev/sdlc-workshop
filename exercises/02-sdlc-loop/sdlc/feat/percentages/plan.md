@@ -74,7 +74,7 @@ builds on the results list from the task before.
 
 - [x] /sdlc:spec: approved 2026-12-16 after 5 questions, two of them revised
 - [x] /sdlc:plan: 3 tasks
-- [x] /sdlc:build: task 1 of 3 done
+- [x] /sdlc:build: tasks 1-2 of 3 done
 - [ ] /sdlc:test
 - [ ] /sdlc:review
 - [ ] /sdlc:code-simplify
@@ -84,3 +84,6 @@ builds on the results list from the task before.
 - 2026-12-16 20:02 · task 1 RED · `uv run python -m pytest -q --continue-on-collection-errors` → 2 failed, 6 passed, 1 error (expected: no `format_share`, no result rows)
 - 2026-12-16 20:02 · task 1 GREEN · `uv run python -m pytest -q` → 24 passed; `uv run python -m ruff check .` → clean
 - 2026-12-16 20:03 · task 1 manual · running app, 3 options: `0%` each before voting, `33.3% (1)` each after one vote apiece
+- 2026-12-16 20:06 · task 2 RED · `uv run python -m pytest -q --continue-on-collection-errors` → 1 failed, 8 passed, 1 error (expected: no `ranked_tally`, rows in creation order)
+- 2026-12-16 20:06 · task 2 GREEN · `uv run python -m pytest -q` → 28 passed; `uv run python -m ruff check .` → clean
+- 2026-12-16 20:07 · task 2 manual · running app, votes 1/1/3: Salad moved to the top of the list and the chart, voting choices didn't move

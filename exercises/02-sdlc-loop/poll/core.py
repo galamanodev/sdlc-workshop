@@ -41,6 +41,11 @@ def tally(poll: Poll) -> list[tuple[str, int]]:
     return [(option, poll["votes"][option]) for option in poll["options"]]
 
 
+def ranked_tally(poll: Poll) -> list[tuple[str, int]]:
+    """Vote counts per option, most votes first. Equal counts keep creation order."""
+    return sorted(tally(poll), key=lambda result: result[1], reverse=True)
+
+
 def total_votes(poll: Poll) -> int:
     return sum(poll["votes"].values())
 
