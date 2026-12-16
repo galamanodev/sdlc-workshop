@@ -89,6 +89,11 @@ def test_format_share_rounds_an_exact_half_up():
     assert format_share(1, 16) == "6.3%"  # exactly 6.25%
 
 
+def test_format_share_can_round_to_zero_or_a_hundred():
+    assert format_share(1, 2001) == "0%"
+    assert format_share(2000, 2001) == "100%"
+
+
 def test_format_share_is_zero_when_nobody_voted():
     assert format_share(0, 0) == "0%"
 

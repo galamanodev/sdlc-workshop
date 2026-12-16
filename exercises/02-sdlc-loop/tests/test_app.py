@@ -86,3 +86,16 @@ def test_list_and_chart_are_ranked_but_voting_choices_are_not():
     assert bars.iloc[:, 0].tolist() == ["Salad", "Pizza", "Sushi"]
     assert json.loads(chart.spec)["encoding"]["x"]["sort"] is None  # keep the data's order
     assert app.radio[0].options == ["Pizza", "Sushi", "Salad"]
+
+
+def test_every_option_tied_for_the_lead_gets_a_trophy():
+    poll = create_poll("Lunch?", ["Pizza", "Sushi", "Salad"])
+    store.save({**poll, "votes": {"Pizza": 2, "Sushi": 2, "Salad": 1}})
+
+    app = run_app()
+
+    assert [row.value for row in app.text] == [
+        "🏆 Pizza: 40% (2)",
+        "🏆 Sushi: 40% (2)",
+        "Salad: 20% (1)",
+    ]
